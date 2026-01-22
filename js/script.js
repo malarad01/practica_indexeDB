@@ -1,16 +1,15 @@
 // ================================
 // CONFIGURACIÓN DE LA BASE DE DATOS
 // ================================
-const dbName = 'ContactosDB'; //nombre de la db
-const dbVersion = 1; //version 
+const dbName = 'ContactosDB';
+const dbVersion = 1;
 let db;
 
 // ================================
-// REFERENCIAS AL DOM (IMPORTANTE)
+// REFERENCIAS AL DOM
 // ================================
 const contactForm = document.getElementById('contactForm');
 const contactList = document.getElementById('contactList');
-
 const contactIdInput = document.getElementById('contactId');
 const nameInput = document.getElementById('name');
 const emailInput = document.getElementById('email');
@@ -141,4 +140,61 @@ document.addEventListener('DOMContentLoaded', async () => {
     contactForm.reset();
     contactIdInput.value = '';
   });
+});
+
+// ================================
+// BÚSQUEDA POR NOMBRE (NUEVA FUNCIONALIDAD)
+// ================================
+const buscarInput = document.getElementById('buscarNombre');
+const btnBuscar = document.getElementById('btnBuscar');
+const resultadoDiv = document.getElementById('resultado');
+
+btnBuscar.addEventListener('click', () => {
+  const nombreBuscado = buscarInput.value.trim();
+  resultadoDiv.innerHTML = '';
+
+  if (!nombreBuscado) {
+    resultadoDiv.textContent = 'Introduce un nombre para buscar';
+    return;
+  }
+
+  const tx = db.transaction('contactos', 'readonly');
+  const store = tx.objectStore('contactos');
+
+  // Crear índice por nombre si no existe
+  if (!store.indexNames.contains('name_idx')) {
+    const version = db.version + 1;
+    db.close();
+    const req = indexedDB.open(dbName, version);
+    req.onupgradeneeded = (e) => {
+      const upgradeDB = e.target.result;
+      const upgradeStore = upgradeDB.transaction.objectStore('contactos');
+      if (!upgradeStore.indexNames.contains('name_idx')) {
+        upgradeStore.createIndex('name_idx', 'name', { unique: false });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; };
+    return resultadoDiv.textContent = 'Índice creado. Vuelve a buscar.';
+  }
+
+  const index = store.index('name_idx');
+  const request = index.getAll(nombreBuscado);
+
+  request.onsuccess = () => {
+    const resultados = request.result;
+    if (resultados.length === 0) {
+      resultadoDiv.textContent = 'No se encontraron contactos';
+      return;
+    }
+
+    resultados.forEach(contact => {
+      const p = document.createElement('p');
+      p.textContent = `${contact.name} - ${contact.email} - ${contact.phone}`;
+      resultadoDiv.appendChild(p);
+    });
+  };
+
+  request.onerror = () => {
+    resultadoDiv.textContent = 'Error al realizar la búsqueda';
+  };
 });

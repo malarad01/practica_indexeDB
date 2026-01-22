@@ -20,7 +20,7 @@ const phoneInput = document.getElementById('phone');
 // ================================
 function openDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(dbName, dbVersion);
+    const request = indexedDB.open(dbName, 2); // versión 2 para crear índice
 
     request.onupgradeneeded = (e) => {
       db = e.target.result;
@@ -30,8 +30,13 @@ function openDB() {
           keyPath: 'id',
           autoIncrement: true
         });
-
         store.createIndex('email', 'email', { unique: true });
+        store.createIndex('name_idx', 'name', { unique: false }); // índice nuevo
+      } else {
+        const store = e.target.transaction.objectStore('contactos');
+        if (!store.indexNames.contains('name_idx')) {
+          store.createIndex('name_idx', 'name', { unique: false }); // índice nuevo
+        }
       }
     };
 

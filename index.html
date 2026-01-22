@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestor de Contactos con IndexedDB</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <h1>Gestor de Contactos</h1>
+
+    <form id="contactForm">
+      <input type="hidden" id="contactId" />
+
+      <label>Nombre</label>
+      <input type="text" id="name" required />
+
+      <label>Email</label>
+      <input type="email" id="email" required />
+
+      <label>Teléfono</label>
+      <input type="tel" id="phone" required />
+
+      <button type="submit">Guardar</button>
+    </form>
+
+    <ul id="contactList"></ul>
+
+    <script src="./js/script.js"></script>
+  </body>
+</html>
